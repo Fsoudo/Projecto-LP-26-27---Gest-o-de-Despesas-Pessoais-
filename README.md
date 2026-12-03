@@ -70,9 +70,9 @@ gestao_despesas/
 
 ## 3. Planeamento Cronológico por Entregas
 
-### 📅 Fase 1: Entrega Intermédia 1 (Até 22 de Outubro)
+### Fase 1: Entrega Intermédia 1 (Até 22 de Outubro)
 > **Objetivo:** Definir a proposta, modelo de dados inicial, estrutura Git e funções/classes base.  
-> ⚠️ **Esta fase inclui uma defesa oral** — todos os membros devem saber explicar o problema e as decisões iniciais.
+> **Nota:** Esta fase inclui uma defesa oral — todos os membros devem saber explicar o problema e as decisões iniciais.
 
 - [ ] **Documento de Proposta:**
   - Descrever claramente o problema a resolver e o cenário de utilização.
@@ -99,9 +99,9 @@ gestao_despesas/
 
 ---
 
-### 📅 Fase 2: Entrega Intermédia 2 (Até 17 de Dezembro)
+### Fase 2: Entrega Intermédia 2 (Até 17 de Dezembro)
 > **Objetivo:** Protótipo quase completo, persistência, validações/exceções, programação funcional e testes unitários.  
-> ⚠️ **Esta fase inclui uma defesa oral** — o docente pode colocar questões sobre o código e as decisões tomadas.
+> **Nota:** Esta fase inclui uma defesa oral — o docente pode colocar questões sobre o código e as decisões tomadas.
 
 - [ ] **Módulo de Persistência (`storage/data_manager.py`):**
   - Implementar a serialização/desserialização de dados em **JSON** (`salvar_dados()`, `carregar_dados()`).
@@ -137,7 +137,7 @@ gestao_despesas/
 
 ---
 
-### 📅 Fase 3: Entrega Final (Até 13 de Janeiro)
+### Fase 3: Entrega Final (Até 13 de Janeiro)
 > **Objetivo:** Refatoração, limpeza de código, documentação final, relatório técnico e preparação para defesa.
 
 - [ ] **Refatoração e Boas Práticas:**
@@ -169,6 +169,55 @@ gestao_despesas/
   - Garantir que todos os membros sabem explicar as decisões técnicas e partes do código.
   - Preparar uma apresentação sintética da solução desenvolvida.
   - Ser capaz de demonstrar e justificar todas as funcionalidades perante o docente.
+
+---
+
+## Estado Atual do Repositório
+
+*Última atualização: 3 de dezembro de 2026*
+
+### Organização do repositório
+
+| Pasta | Conteúdo |
+|---|---|
+| `codigo/` | **Código Python da aplicação** (versão em desenvolvimento). |
+| `0.01/` | Versão 0.01 (Fase 1 - Modelação): README da fase, enunciado do projeto (PDF), dados de exemplo (`dados/movimentos.csv`) e pseudocódigo por módulo (`pseudocodigo/`). |
+| `Implementação/` | Plano de implementação do Grupo 4, organizado em sprints. |
+| `Projecto/gestao_despesas/` | Esqueleto de referência com a estrutura modular completa (inclui `services/`, `main.py`, `requirements.txt` e `docs/relatorio.md`), com as funções ainda por implementar. |
+
+### Progresso por fase
+
+| Fase | Prazo | Estado |
+|---|---|---|
+| Fase 1 - Proposta e modelação | 22 de outubro | Concluída (pseudocódigo e modelação em `0.01/`) |
+| Fase 2 - Protótipo, persistência e testes | 17 de dezembro | Em curso (código em `codigo/`) |
+| Fase 3 - Entrega final | 13 de janeiro | Por iniciar |
+
+### Ponto de situação do código (`codigo/`)
+
+| Ficheiro | Estado |
+|---|---|
+| `models/exceptions.py` | Concluído. Exceção base `GestorDespesasError` e subclasses `ValorInvalidoError`, `CategoriaInvalidaError`, `MovimentoNaoEncontradoError`, `DataInvalidaError` e `TipoInvalidoError`. |
+| `models/movimento.py` | Concluído. Classe `Movimento` com validação no construtor (data, tipo, categoria, descrição, valor), IDs únicos (`uuid`), propriedades só de leitura, `valor_com_sinal`, conversão `to_dict`/`from_dict` e `to_tuple`/`from_tuple`, `__eq__`, `__str__` e `__repr__`. Constantes `RECEITA`, `DESPESA`, `TIPOS` e `CATEGORIAS` por tipo. |
+| `models/carteira.py` | **Por implementar.** A classe `Carteira` foi removida e o ficheiro está vazio, mas é usada por `models/__init__.py`, `storage/` e pelos testes. |
+| `storage/data_manager.py` | Concluído. `salvar_dados()` e `carregar_dados()` em JSON (`dados/movimentos.json`): cria a pasta se não existir, devolve carteira vazia para ficheiro inexistente ou corrompido e ignora movimentos inválidos. |
+| `ui/cli.py` | Parcial. Funções auxiliares de input/output concluídas (`_pedir_texto`, `_pedir_float`, `_pedir_data`, `_pedir_opcao`, `_imprimir_tabela`, `_carregar_dados`, `_guardar_dados`). Falta a classe `CLI` com os menus e o ciclo principal. |
+| `tests/test_movimentos.py` | 17 testes do `Movimento` e da `Carteira` (validações, conversões, CRUD). |
+| `tests/test_storage.py` | 6 testes de persistência (gravar/carregar, pasta inexistente, JSON corrompido, dados inválidos). |
+
+**Em falta para a Fase 2:**
+- Reimplementar `models/carteira.py`. Neste momento os testes falham ao importar por causa disto.
+- Implementar a classe `CLI` em `ui/cli.py`.
+- Criar `main.py` e `requirements.txt` em `codigo/`.
+- Criar `services/finance_service.py` com filtros, ordenação, saldo e totais por categoria (`filter`, `sorted`, `map`, `lambda`) e os respetivos testes.
+
+### Como executar os testes
+
+```bash
+cd codigo
+pip install pytest
+pytest tests/ -v
+```
 
 ---
 
