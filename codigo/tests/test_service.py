@@ -71,3 +71,37 @@ def test_nao_alterar_lista_original(movimentos):
     """As funções não devem alterar a lista original."""
     servico.ordenar_por_valor(movimentos)
     assert [m.id for m in movimentos] == ["1", "2", "3", "4"]
+
+
+# ------------------------------------------------------------------ Cálculos
+def test_calcular_totais(movimentos):
+    assert servico.calcular_totais(movimentos) == (350.0, 77.35, 272.65)
+
+
+def test_calcular_totais_lista_vazia():
+    assert servico.calcular_totais([]) == (0.0, 0.0, 0.0)
+
+
+def test_calcular_saldo(movimentos):
+    assert servico.calcular_saldo(movimentos) == 272.65
+
+
+def test_total_por_categoria(movimentos):
+    totais = servico.total_por_categoria(movimentos, tipo="despesa")
+    assert totais == {"alimentacao": 52.35, "transporte": 25.0}
+
+
+def test_resumo_mensal(movimentos):
+    resumo = servico.resumo_mensal(movimentos, 2026, 10)
+    assert resumo == {"receitas": 350.0, "despesas": 67.35, "saldo": 282.65}
+
+
+def test_total_do_dia(movimentos):
+    assert servico.total_do_dia(movimentos, "2026-10-02") == 67.35
+
+
+def test_verificar_orcamento(movimentos):
+    assert servico.verificar_orcamento(movimentos, 2026, 10, 100) == (
+        67.35, 32.65, 67.3, False)
+    assert servico.verificar_orcamento(movimentos, 2026, 10, 50) == (
+        67.35, -17.35, 134.7, True)
