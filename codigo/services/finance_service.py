@@ -40,3 +40,17 @@ def filtrar_por_periodo(movimentos, data_inicio, data_fim):
     """Devolve os movimentos entre duas datas, em AAAA-MM-DD."""
     return list(filter(lambda m: data_inicio <= m.data <= data_fim,
                        movimentos))
+
+# ======================================================================
+# Ordenação — sorted() + lambda
+# ======================================================================
+
+
+def ordenar_por_data(movimentos, decrescente=False):
+    """Devolve os movimentos ordenados por data (mais antigos primeiro)."""
+    return sorted(movimentos, key=lambda m: m.data, reverse=decrescente)
+
+
+def ordenar_por_valor(movimentos, decrescente=False):
+    """Devolve os movimentos ordenados por valor (mais baixos primeiro)."""
+    return sorted(movimentos, key=lambda m: m.valor, reverse=decrescente)

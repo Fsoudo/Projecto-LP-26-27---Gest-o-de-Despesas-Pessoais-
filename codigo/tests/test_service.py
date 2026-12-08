@@ -50,3 +50,24 @@ def test_filtrar_por_intervalo_valores(movimentos):
 def test_pesquisar_descricao_ignorar_maiusculas(movimentos):
     resultado = servico.pesquisar_descricao(movimentos, "SUPER")
     assert [m.id for m in resultado] == ["2"]
+
+
+def test_ordenar_por_data(movimentos):
+    resultado = servico.ordenar_por_data(movimentos)
+    assert [m.id for m in resultado] == ["4", "1", "2", "3"]
+
+
+def test_ordenar_por_valor_decrescente(movimentos):
+    resultado = servico.ordenar_por_valor(movimentos, decrescente=True)
+    assert [m.id for m in resultado] == ["1", "2", "3", "4"]
+
+
+def test_ordenar_por_valor_descendente(movimentos):
+    resultado = servico.ordenar_por_valor(movimentos, decrescente=True)
+    assert [m.valor for m in resultado] == [350, 42.35, 25, 10]
+
+
+def test_nao_alterar_lista_original(movimentos):
+    """As funções não devem alterar a lista original."""
+    servico.ordenar_por_valor(movimentos)
+    assert [m.id for m in movimentos] == ["1", "2", "3", "4"]
