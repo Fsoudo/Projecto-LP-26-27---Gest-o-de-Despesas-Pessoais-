@@ -105,3 +105,20 @@ def test_verificar_orcamento(movimentos):
         67.35, 32.65, 67.3, False)
     assert servico.verificar_orcamento(movimentos, 2026, 10, 50) == (
         67.35, -17.35, 134.7, True)
+
+
+# ---------------------------------------------------------------- Exportação
+
+def test_exportar_para_lista_dicts(movimentos):
+    dicts = servico.exportar_para_lista_dicts(movimentos)
+    assert len(dicts) == 4
+    assert dicts[0] == {"id": "1", "data": "2026-10-01", "tipo": "receita",
+                        "categoria": "bolsa", "descricao": "Bolsa",
+                        "valor": 350}
+
+
+def test_exportar_para_lista_tuplos(movimentos):
+    tuplos = servico.exportar_para_lista_tuplos(movimentos)
+    assert len(tuplos) == 4
+    assert tuplos[0] == ("1", "2026-10-01", "receita", "bolsa", "Bolsa",
+                         350)

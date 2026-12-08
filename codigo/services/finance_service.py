@@ -106,3 +106,13 @@ def verificar_orcamento(movimentos, ano, mes, limite):
     restante = round(limite - gasto, 2)
     percentagem = round(gasto / limite * 100, 1)
     return (gasto, restante, percentagem, gasto > limite)
+
+
+def exportar_para_lista_dicts(movimentos):
+    """Converte os movimentos numa lista de dicionários (to_dict)."""
+    return list(map(lambda m: m.to_dict(), movimentos))
+
+
+def exportar_para_lista_tuplos(movimentos):
+    """Converte os movimentos numa lista de tuplos (to_tuple)."""
+    return list(map(lambda m: m.to_tuple(), movimentos))
