@@ -21,6 +21,10 @@ class CLI:
         self.acoes = {
             "Adicionar movimento": self.adicionar_movimento,
             "Listar movimentos": self.listar_movimentos,
+            "Pesquisar/Filtrar": self.menu_filtros,
+            "Ordenar": self.menu_ordenacao,
+            "Atualizar movimento": self.atualizar_movimento,
+            "Remover movimento": self.remover_movimento,
         }
 
     # ------------------------------------------------------------------
@@ -64,6 +68,112 @@ class CLI:
     def listar_movimentos(self):
         """Mostra todos os movimentos numa tabela"""
         _imprimir_tabela(self.carteira.listar_movimentos())
+
+    # ------------------------------------------------------------------
+    # Filtrar e ordenar
+    # ------------------------------------------------------------------
+    def menu_filtros(self):
+        """Pergunta o filtro, aplica-o e mostra o resultado."""
+        print("Filtrar por:")
+        filtro = _pedir_opcao("Escolha uma opção: ", (
+            "Tipo", "Categoria", "Mês", "Período", "Intervalo de valores",
+            "Descrição"))
+        movs = self.carteira.listar_movimentos()
+        if filtro == "Tipo":
+            tipo = _pedir_opcao("Escolha uma opção: ", TIPOS)
+            resultado = servico.filtrar_por_tipo(movs, tipo)
+        elif filtro == "Categoria":
+            todas = sorted(set(CATEGORIAS[RECEITA] + CATEGORIAS[DESPESA]))
+            categoria = _pedir_opcao("Escolha uma opção: ", todas)
+            resultado = servico.filtrar_por_categoria(movs, categoria)
+        elif filtro == "Mês":
+            ano, mes = self._pedir_mes()
+            resultado = servico.filtrar_por_mes(movs, ano, mes)
+        elif filtro == "Período":
+            inicio = _pedir_data("Data inicial (AAAA-MM-DD): ")
+            fim = _pedir_data("Data final (AAAA-MM-DD): ")
+            resultado = servico.filtrar_por_periodo(movs, inicio, fim)
+        elif filtro == "Intervalo de valores":
+            minimo = _pedir_float("Valor mínimo (€): ")
+            maximo = _pedir_float("Valor máximo (€): ")
+            resultado = servico.filtrar_por_intervalo_valores(
+                movs, minimo, maximo)
+        else:
+            texto = _pedir_texto("Texto a procurar: ")
+            resultado = servico.pesquisar_descricao(movs, texto)
+        _imprimir_tabela(resultado)
+
+    def menu_ordenacao(self):
+        """Ordena os movimentos por data ou por valor e mostra o resultado."""
+        print("Ordenar por:")
+        criterio = _pedir_opcao("Escolha uma opção: ", ("Data", "Valor"))
+        print("Ordem:")
+        ordem = _pedir_opcao("Escolha uma opção: ",
+                             ("Crescente", "Decrescente"))
+        decrescente = (ordem == "Decrescente")
+        movs = self.carteira.listar_movimentos()
+        if criterio == "Data":
+            resultado = servico.ordenar_por_data(movs, decrescente)
+        else:
+            resultado = servico.ordenar_por_valor(movs, decrescente)
+        _imprimir_tabela(resultado)
+
+    # ------------------------------------------------------------------
+    # Atualizar e remover
+    # ------------------------------------------------------------------
+    def atualizar_movimento(self):
+        """Altera a descrição, o valor ou a data de um movimento existente."""
+        movimento = self._escolher_movimento()
+        if movimento is None:
+            return
+        print("Alterar movimento:")
+        campo = _pedir_opcao("Escolha o campo a alterar: ",
+                             ("Descrição", "Valor", "Data"))
+        if campo == "Descrição":
+            novos = {"descricao": _pedir_texto("Nova descrição: ")}
+        elif campo == "Valor":
+            novos = {"valor": _pedir_float("Novo valor (€): ")}
+        else:
+            novos = {"data": _pedir_data("Nova data (AAAA-MM-DD): ")}
+        self.carteira.atualizar_movimento(movimento.id, **novos)
+        print("  Movimento atualizado com sucesso.")
+
+    def remover_movimento(self):
+        """Remove um movimento existente."""
+        movimento = self._escolher_movimento()
+        if movimento is None:
+            return
+        print(f"Remover '{movimento.descricao}'?")
+        if _pedir_opcao("Escolha uma opção: ", ("Sim", "Não")) == "Sim":
+            self.carteira.remover_movimento(movimento.id)
+            print("  Movimento removido.")
+        else:
+            print("  Cancelado.")
+
+    # ------------------------------------------------------------------
+    # Funções auxiliares(Parte B)
+    # ------------------------------------------------------------------
+    def _escolher_movimento(self):
+        """Mostra a lista e devolve o movimento escolhido pelo número (#)"""
+        movs = self.carteira.listar_movimentos()
+        if not movs:
+            return None
+        while True:
+            texto = _pedir_texto("Escolha o número (#) do movimento: ")
+            if texto.isdigit() and 1 <= int(texto) <= len(movs):
+                return movs[int(texto) - 1]
+            print(f"  ! Escolha um número entre 1 e {len(movs)}.")
+
+    @staticmethod
+    def _pedir_mes():
+        """Pede um mês no formato AAAA-MM e devolve (ano,mes)."""
+        while True:
+            texto = _pedir_texto("Mês (AAAA-MM): ")
+            try:
+                data = datetime.strptime(texto, "%Y-%m")
+                return data.year, data.month
+            except ValueError:
+                print("  ! Formato inválido (use AAAA-MM).")
 
 
 # =====================================================================
