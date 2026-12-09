@@ -2,15 +2,72 @@
 
 from datetime import datetime
 
+import services.finance_service as servico
+from models import (CATEGORIAS, DESPESA, RECEITA, TIPOS, GestorDespesasError,
+                    Movimento)
 from storage import FICHEIRO_PADRAO, carregar_dados, salvar_dados
 
+
 # =====================================================================
-# ZONA DO MEMBRO B — classe CLI (menus e ciclo principal)
+# Classe CLI (menus e ciclo principal)
 # =====================================================================
+class CLI:
+    """Menu principal da aplicação de gestão de despesas pessoais."""
+
+    def __init__(self, caminho=FICHEIRO_PADRAO):
+        """Carrega os movimentos e prepara as opções do menu."""
+        self.caminho = caminho
+        self.carteira = _carregar_dados(caminho)
+        self.acoes = {
+            "Adicionar movimento": self.adicionar_movimento,
+            "Listar movimentos": self.listar_movimentos,
+        }
+
+    # ------------------------------------------------------------------
+    # Ciclo principal do menu
+    # ------------------------------------------------------------------
+    def iniciar(self):
+        """Mostra o menu em ciclo até o utilizador sair."""
+        while True:
+            opcao = self._mostrar_menu_principal()
+            if opcao == "Sair":
+                _guardar_dados(self.carteira, self.caminho)
+                print("  Até à próxima!")
+                return
+            try:
+                self.acoes[opcao]()
+            except (GestorDespesasError, ValueError) as erro:
+                print(f"  ! {erro}")
+
+    def _mostrar_menu_principal(self):
+        """Mostra o menu e devolve a ação escolhida"""
+        print("\n  === Gestão de Despesas Pessoais ===")
+        return _pedir_opcao("Escolha uma opção: ", list(self.acoes) + ["Sair"])
+
+    # ------------------------------------------------------------------
+    # Adicionar e listar
+    # ------------------------------------------------------------------
+
+    def adicionar_movimento(self):
+        """Pede os dados de um movimento e adiciona à carteira."""
+        data = _pedir_data("Data (AAAA-MM-DD, vazio = hoje): ", True)
+        print("Tipo:")
+        tipo = _pedir_opcao("Escolha uma opção: ", TIPOS)
+        print("Categoria:")
+        categoria = _pedir_opcao("Escolha uma opção: ", CATEGORIAS[tipo])
+        descricao = _pedir_texto("Descrição: ")
+        valor = _pedir_float("Valor (€): ")
+        movimento = Movimento(data, tipo, categoria, descricao, valor)
+        self.carteira.adicionar_movimento(movimento)
+        print(f"  Movimento adicionado com sucesso (id={movimento.id}).")
+
+    def listar_movimentos(self):
+        """Mostra todos os movimentos numa tabela"""
+        _imprimir_tabela(self.carteira.listar_movimentos())
 
 
 # =====================================================================
-# ZONA DO MEMBRO A — funções auxiliares de input/output
+# Funções auxiliares de input/output
 # =====================================================================
 def _pedir_texto(mensagem, obrigatorio=True):
     """Pede texto; repete enquanto vier vazio (se obrigatório)."""
