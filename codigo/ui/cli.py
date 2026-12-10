@@ -208,6 +208,7 @@ class CLI:
     def _escolher_movimento(self):
         """Mostra a lista e devolve o movimento escolhido pelo número (#)"""
         movs = self.carteira.listar_movimentos()
+        _imprimir_tabela(movs)
         if not movs:
             return None
         while True:
