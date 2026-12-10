@@ -37,11 +37,18 @@ class CLI:
     # ------------------------------------------------------------------
     def iniciar(self):
         """Mostra o menu em ciclo até o utilizador sair."""
+        try:
+            self._ciclo()
+        except (KeyboardInterrupt, EOFError):
+            print("\n  Programa interrompido.")
+        _guardar_dados(self.carteira, self.caminho)
+        print("  Até à próxima!")
+
+    def _ciclo(self):
+        """Repete o menu até o utilizador escolher sair."""
         while True:
             opcao = self._mostrar_menu_principal()
             if opcao == "Sair":
-                _guardar_dados(self.carteira, self.caminho)
-                print("  Até à próxima!")
                 return
             try:
                 self.acoes[opcao]()
