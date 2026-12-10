@@ -1,7 +1,11 @@
 # Gestão de Despesas Pessoais
 
 **Grupo 4 | Linguagens de Programação 2026/2027 | IPBeja**
-Francisco Soudo · João Soares
+
+| Nome | Número | Email |
+|------|--------|-------|
+| Francisco Soudo | 14060 | 14060@stu.ipbeja.pt |
+| João Soares | 25961 | 25961@stu.ipbeja.pt |
 
 Aplicação de linha de comandos, em Python 3, para registar receitas e
 despesas, consultá-las com filtros e ordenações, ver totais e saldos e
@@ -10,17 +14,41 @@ ficheiro JSON entre utilizações.
 
 ---
 
+## Problema e solução
+
+Muitas pessoas não sabem quanto gastam por mês nem em quê. A aplicação
+permite registar cada **movimento** (receita ou despesa) com data, categoria,
+descrição e valor, e a partir daí:
+
+- consultar, alterar e remover movimentos (CRUD completo);
+- filtrar por tipo, categoria, mês, período, intervalo de valores ou texto
+  da descrição, e ordenar por data ou valor;
+- ver totais e saldo (geral e de um mês), totais por categoria, o gasto de
+  um dia e se o orçamento mensal foi ultrapassado.
+
+---
+
 ## Instalação
 
-> *A preencher pelo membro A.*
+Requisitos: **Python 3.10 ou superior** (desenvolvido e testado com 3.11).
+
+```bash
+git clone https://github.com/Fsoudo/Projecto-LP-26-27---Gest-o-de-Despesas-Pessoais-.git
+cd Projecto-LP-26-27---Gest-o-de-Despesas-Pessoais-/codigo
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# Linux/macOS:  source .venv/bin/activate
+pip install -r requirements.txt
+```
 
 ## Dependências
 
-> *A preencher pelo membro A.*
+| Biblioteca | Uso | Origem |
+|---|---|---|
+| `json`, `os`, `uuid`, `datetime` | Persistência, IDs únicos e datas | Biblioteca-padrão do Python |
+| `pytest` | Testes automatizados (só para desenvolvimento) | `requirements.txt` |
 
-## Testes
-
-> *A preencher pelo membro A.*
+A aplicação em si não usa bibliotecas externas.
 
 ---
 
@@ -29,7 +57,6 @@ ficheiro JSON entre utilizações.
 Todos os comandos correm dentro da pasta `codigo/`:
 
 ```bash
-cd codigo
 python main.py
 ```
 
@@ -55,14 +82,14 @@ Escolha uma opção:
 ```
 
 Escolhe-se uma opção pelo número. Os dados são gravados em
-`dados/movimentos.json` ao escolher **Sair**; se o programa for fechado de
-outra forma (por exemplo, com Ctrl+C), as alterações dessa sessão perdem-se.
+`dados/movimentos.json` ao escolher **Sair** e também quando o programa é
+interrompido com Ctrl+C.
 
 Regras de introdução de dados:
 
 | Dado | Formato | Exemplo |
 |---|---|---|
-| Data | `AAAA-MM-DD` (vazio = hoje) | `2026-10-02` |
+| Data | `AAAA-MM-DD` (vazio = hoje); `2026-12-7` é aceite e guardado como `2026-12-07` | `2026-10-02` |
 | Mês | `AAAA-MM` | `2026-10` |
 | Valor | número positivo, com `.` ou `,` | `42,35` |
 | Tipo e categoria | número da opção na lista | `2` |
@@ -166,3 +193,74 @@ Remover 'Passe'?
 Escolha uma opção: 1
   Movimento removido.
 ```
+
+---
+
+## Organização dos módulos
+
+```text
+codigo/
+├── main.py                  # Ponto de entrada: cria a CLI e inicia o menu
+├── requirements.txt         # Dependências (pytest)
+├── CHANGELOG.md             # Registo de alterações
+├── models/
+│   ├── movimento.py         # Classe Movimento: validação, propriedades, conversões dict/tuplo
+│   ├── carteira.py          # Classe Carteira: coleção de movimentos e CRUD
+│   └── exceptions.py        # GestorDespesasError e exceções específicas
+├── services/
+│   └── finance_service.py   # Filtros (filter), ordenação (sorted), totais, orçamento, exportação (map)
+├── storage/
+│   └── data_manager.py      # Gravar e carregar a carteira em JSON
+├── ui/
+│   └── cli.py               # Classe CLI: menus, pedidos de dados e tabelas
+├── tests/                   # Testes automatizados (pytest)
+└── dados/movimentos.json    # Criado automaticamente (não versionado)
+```
+
+Cada camada só depende das camadas abaixo: `ui` → `services` / `storage` →
+`models`. A lógica de negócio não faz `input()` nem `print()`, por isso pode
+ser testada sem a interface.
+
+**Principais decisões:**
+- `Movimento` valida tudo no construtor e só tem propriedades de leitura.
+  Atualizar um movimento cria um objeto novo com o mesmo id, que passa pelas
+  mesmas validações.
+- Os ids são gerados com `uuid4`, para nunca se repetirem, mesmo depois de
+  remover movimentos.
+- As datas são guardadas como texto `AAAA-MM-DD` normalizado, o que permite
+  filtrar e ordenar comparando texto.
+- A persistência é em JSON, porque representa diretamente uma lista de
+  dicionários.
+
+---
+
+## Testes
+
+```bash
+cd codigo
+pytest -v
+```
+
+São 53 testes:
+
+| Ficheiro | Testes | O que cobrem |
+|---|---|---|
+| `tests/test_movimentos.py` | 27 | Validações, normalização de datas, conversões e CRUD da `Carteira` |
+| `tests/test_service.py` | 20 | Filtros, ordenação, totais, resumo mensal, orçamento e exportação |
+| `tests/test_storage.py` | 6 | Gravar e carregar, pasta inexistente, JSON corrompido, movimentos inválidos |
+
+---
+
+## Limitações conhecidas
+
+- Os dados só são gravados ao sair (ou com Ctrl+C). Se o processo for
+  terminado à força, as alterações dessa sessão perdem-se.
+- Se o ficheiro JSON estiver corrompido, a aplicação começa vazia e, ao
+  sair, escreve por cima desse ficheiro.
+- O caminho `dados/movimentos.json` é relativo à pasta onde o programa é
+  executado, por isso tem de ser corrido dentro de `codigo/`.
+- Ao atualizar um movimento, só se pode alterar a descrição, o valor ou a
+  data (não o tipo nem a categoria).
+- Os valores usam `float` arredondado a cêntimos, e não `Decimal`.
+- Só existe um utilizador e uma moeda (€).
+- A interface (`ui/cli.py`) não tem testes automatizados.
