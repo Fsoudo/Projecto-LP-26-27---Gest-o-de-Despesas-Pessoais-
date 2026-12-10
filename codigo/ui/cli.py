@@ -25,6 +25,11 @@ class CLI:
             "Ordenar": self.menu_ordenacao,
             "Atualizar movimento": self.atualizar_movimento,
             "Remover movimento": self.remover_movimento,
+            "Resumo e totais": self.mostrar_resumo,
+            "Totais por categoria": self.mostrar_totais_categoria,
+            "Gasto de um dia": self.mostrar_gasto_do_dia,
+            "Verificar orçamento": self.verificar_orcamento,
+            "Ver movimentos (tuplos)": self.mostrar_como_tuplos,
         }
 
     # ------------------------------------------------------------------
@@ -149,6 +154,53 @@ class CLI:
             print("  Movimento removido.")
         else:
             print("  Cancelado.")
+
+    # ------------------------------------------------------------------
+    # Resumo e totais
+    # ------------------------------------------------------------------
+    def mostrar_resumo(self):
+        """Mostra os totais de sempre e o resumo de um mês específico."""
+        receitas, despesas, saldo = servico.calcular_totais(self.carteira)
+        print(f" Receitas: {receitas:>10.2f} €")
+        print(f" Despesas: {despesas:>10.2f} €")
+        print(f" Saldo:    {saldo:>10.2f} €")
+        ano, mes = self._pedir_mes()
+        resumo = servico.resumo_mensal(self.carteira, ano, mes)
+        print(f" {ano}-{mes:02d}: Receitas={resumo['receitas']:.2f} €, "
+              f"Despesas={resumo['despesas']:.2f} €, "
+              f"Saldo={resumo['saldo']:.2f} €")
+
+    def mostrar_totais_categoria(self):
+        """Mostra o total de despesas por categoria."""
+        tipo = _pedir_opcao("Escolha o tipo: ", TIPOS)
+        totais = servico.total_por_categoria(self.carteira, tipo)
+        if not totais:
+            print("  (sem movimentos)")
+        for categoria, total in sorted(totais.items()):
+            print(f"  {categoria:<12}: {total:>10.2f} €")
+
+    def mostrar_gasto_do_dia(self):
+        """Mostra quanto se gastou num dia."""
+        dia = _pedir_data("Dia (AAAA-MM-DD, vazio = hoje): ", True)
+        total = servico.total_do_dia(self.carteira, dia)
+        print(f"  Gasto em {dia}: {total:.2f} €")
+
+    def verificar_orcamento(self):
+        """Compara as despesas de um mês com um orçamento."""
+        ano, mes = self._pedir_mes()
+        limite = _pedir_float("Orçamento do mês (€): ")
+        gasto, restante, percentagem, excedido = servico.verificar_orcamento(
+            self.carteira, ano, mes, limite)
+        print(f"  Gasto: {gasto:.2f} € ({percentagem}% do orçamento)")
+        if excedido:
+            print(f"  ! Orçamento excedido em {-restante:.2f} €")
+        else:
+            print(f"  Ainda pode gastar {restante:.2f} €")
+
+    def mostrar_como_tuplos(self):
+        """Mostra os movimentos exportados como tuplos."""
+        for tuplo in servico.exportar_para_lista_tuplos(self.carteira):
+            print(f"   {tuplo}")
 
     # ------------------------------------------------------------------
     # Funções auxiliares(Parte B)
