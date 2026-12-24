@@ -16,3 +16,13 @@ class MovimentoDB(Base):
         CheckConstraint("tipo IN ('receita', 'despesa)"),
     )
     
+    numero: Mapped[int] = mapped_column(primary_key=True) #ordem de inserção
+    id: Mapped[int] = mapped_column(string(36), unique=True)
+    data: Mapped[date]
+    tipo: Mapped[str] = mapped_column(string(7))
+    categoria: Mapped[str] = mapped_column(string(20))
+    descricao: Mapped[str]
+    valor_centimos: Mapped[int]
+
+    def atualizar_de(self, m)
+        
