@@ -24,5 +24,13 @@ class MovimentoDB(Base):
     descricao: Mapped[str]
     valor_centimos: Mapped[int]
 
-    def atualizar_de(self, m)
-        
+    def atualizar_de(self, m):
+        self.id = m.id
+        self.data = date.fromisocalendar(m.data)
+        self.tipo = m.tipo
+        self.categoria = m.categoria
+        self.descricao = m.descricao
+        self.valor_centimos = roudo(m.valor *100)
+
+    def para_dominio(sefl):
+        return Movimentos(self.data.isoformat(),self.tipo, self.categoria, self.descricao, self.valor_centimos / 100, id=self.id)
